@@ -1,11 +1,47 @@
 import requests
 import logging
 import json
+from pymongo import MongoClient #pip install pymongo requests
+
+#connect to MongoDB
+client = MongoClient("mongodb://localhost:27017/")
+db = client["ton_data"] #db name
+collection =db["transactions"] #collection name
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 
-def fetch_and_save_ton_data(api_url, params, output_file):
+
+#filter transactions 
+def filter_transaction_data(transaction):
+    filtered = {
+        "account": transaction.get("account"),
+        "hash": transaction.get("hash"),
+        "lt": transaction.get("lt"),
+        "now": transaction.get("now"),
+        "mc_block_seqno": transaction.get("mc_block_seqno"),
+        "trace_id": transaction.get("trace_id"),
+        "prev_trans_hash": transaction.get("prev_trans_hash"),
+        "block_ref": transaction.get("block_ref"),
+        "description_type": transaction.get("description", {}).get("type"),  # Only "type" from "description"
+        "in_msg": {
+            "source": transaction.get("in_msg", {}).get("source"),
+            "destination": transaction.get("in_msg", {}).get("destination"),
+            "value": transaction.get("in_msg", {}).get("value"),
+        } if transaction.get("in_msg") else None,
+        "out_msgs": [
+            {
+                "source": msg.get("source"),
+                "destination": msg.get("destination"),
+                "value": msg.get("value"),
+            }
+            for msg in transaction.get("out_msgs", [])
+        ]
+    }
+    return filtered
+
+
+def fetch_and_save_ton_txn_data(api_url, params, output_file):
     """
     Fetches data from the TON API and saves the response to a file.
 
@@ -21,6 +57,9 @@ def fetch_and_save_ton_data(api_url, params, output_file):
         if response.status_code == 200:
             logging.info("API request successful. Saving response to file...")
             response_json_format = response.json()
+            response_data = response.json()
+            transactions = response_data.get("transactions", [])
+
             with open(output_file, 'w') as file:
                 json.dump(response_json_format, file, indent=4)
             logging.info(f"Response saved successfully in '{output_file}'.")
@@ -29,6 +68,13 @@ def fetch_and_save_ton_data(api_url, params, output_file):
 
     except requests.RequestException as e:
         logging.error(f"An error occurred while fetching data: {e}")
+    
+    # Process and save each transaction
+    for transaction in transactions:
+        filtered_data = filter_transaction_data(transaction)
+        collection.insert_one(filtered_data)
+        
+    logging.info(f"Filtered transactions saved to MongoDB successfully...")
 
 # Main configuration
 if __name__ == "__main__":
@@ -50,4 +96,4 @@ if __name__ == "__main__":
     }
     OUTPUT_FILE = "response_txn_data.txt"
 
-    fetch_and_save_ton_data(API_URL, PARAMETERS, OUTPUT_FILE)
+    fetch_and_save_ton_txn_data(API_URL, PARAMETERS, OUTPUT_FILE)
