@@ -1,0 +1,45 @@
+{
+    "blocks": [
+        {
+            "workchain": -1,
+            "shard": "8000000000000000",
+            "seqno": 43849410,
+            "root_hash": "U4PmUnekiKPVQpqKjgAarMLm9dgtisfuThFe+CpAqqM=",
+            "file_hash": "cjyVFZ+y5B5Mk8a5ZBSemtzsY9KjOIFVf/9QsHtQrrI=",
+            "global_id": -239,
+            "version": 0,
+            "after_merge": false,
+            "before_split": false,
+            "after_split": false,
+            "want_merge": true,
+            "want_split": false,
+            "key_block": false,
+            "vert_seqno_incr": false,
+            "flags": 1,
+            "gen_utime": "1736604737",
+            "start_lt": "52809855000000",
+            "end_lt": "52809855000004",
+            "validator_list_hash_short": -1504643192,
+            "gen_catchain_seqno": 648240,
+            "min_ref_mc_seqno": 43849406,
+            "prev_key_block_seqno": 43845028,
+            "vert_seqno": 1,
+            "master_ref_seqno": 0,
+            "rand_seed": "Qi1SGfN5USh8hdljqjBYvx1204D7RPSSyIMqVYZhL1k=",
+            "created_by": "s0O4dgkc7pH9qsLjdeQaK/ZnG7qUCkRSiOj1o4k4/2g=",
+            "tx_count": 3,
+            "masterchain_block_ref": {
+                "workchain": -1,
+                "shard": "8000000000000000",
+                "seqno": 43849410
+            },
+            "prev_blocks": [
+                {
+                    "workchain": -1,
+                    "shard": "8000000000000000",
+                    "seqno": 43849409
+                }
+            ]
+        }
+    ]
+}
