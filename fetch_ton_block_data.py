@@ -46,11 +46,38 @@ def fetch_and_save_ton_blocks_data(api_url, params, output_file):
         logging.error(f"An error occurred while fetching data: {e}")
 
     # Extract Required fields and save to MongoDB
-    required_fields  = [
-        "workchain", "shard", "seqno", "root_hash", "gen_utime", "start_lt",
-        "end_lt", "prev_key_block_seqno", "master_ref_seqno", "tx_count",
-        "masterchain_block_ref", "prev_blocks"
-    ]
+    required_fields = [
+    "workchain", 
+    "shard", 
+    "seqno", 
+    "root_hash", 
+    "file_hash", 
+    "global_id", 
+    "version", 
+    "after_merge", 
+    "before_split", 
+    "after_split", 
+    "want_merge", 
+    "want_split", 
+    "key_block", 
+    "vert_seqno_incr", 
+    "flags", 
+    "gen_utime", 
+    "start_lt", 
+    "end_lt", 
+    "validator_list_hash_short", 
+    "gen_catchain_seqno", 
+    "min_ref_mc_seqno", 
+    "prev_key_block_seqno", 
+    "vert_seqno", 
+    "master_ref_seqno", 
+    "rand_seed", 
+    "created_by", 
+    "tx_count", 
+    "masterchain_block_ref", 
+    "prev_blocks"
+]
+
 
     for block in blocks:
          # Extract only the required fields
