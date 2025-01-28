@@ -82,7 +82,7 @@ if __name__ == "__main__":
 
     # Get user input for the limit parameter
     try:
-        limit = int(input("Enter the limit for the number of blocks to fetch: "))
+        limit = int(input("Enter the limit for the number of txns to fetch: "))
         if limit <= 0:
             raise ValueError("Limit must be a positive integer.")
     except ValueError as e:
