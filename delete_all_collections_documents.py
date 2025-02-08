@@ -5,7 +5,7 @@ client = MongoClient("mongodb://localhost:27017/")
 db = client["ton_data"]  # Database name
 
 # Collections to clear
-collections_to_clear = ["accounts", "adjacent_txn_history", "blocks", "transactions"]
+collections_to_clear = ["accounts", "adjacent_txns_last_txn_history", "adjacent_txns_trace_id","blocks", "transactions"]
 
 # Delete all documents from each collection
 for collection_name in collections_to_clear:
