@@ -14,6 +14,47 @@ collection =db["blocks"] #collection name
 # Configure logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 
+#filtere data
+def filter_block_data(block):
+    prev_blocks = block.get("prev_blocks", [])
+    first_prev_block = prev_blocks[0] if prev_blocks else {}
+
+    return {
+         "workchain": block.get("workchain"),
+        "shard": block.get("shard"),
+        "seqno": block.get("seqno"),
+        "root_hash": block.get("root_hash"),
+        "file_hash": block.get("file_hash"),
+        "global_id": block.get("global_id"),
+        "version": block.get("version"),
+        "after_merge": block.get("after_merge"),
+        "before_split": block.get("before_split"),
+        "after_split": block.get("after_split"),
+        "want_merge": block.get("want_merge"),
+        "want_split": block.get("want_split"),
+        "key_block": block.get("key_block"),
+        "vert_seqno_incr": block.get("vert_seqno_incr"),
+        "flags": block.get("flags"),
+        "gen_utime": block.get("gen_utime"),
+        "start_lt": block.get("start_lt"),
+        "end_lt": block.get("end_lt"),
+        "validator_list_hash_short": block.get("validator_list_hash_short"),
+        "gen_catchain_seqno": block.get("gen_catchain_seqno"),
+        "min_ref_mc_seqno": block.get("min_ref_mc_seqno"),
+        "prev_key_block_seqno": block.get("prev_key_block_seqno"),
+        "vert_seqno": block.get("vert_seqno"),
+        "master_ref_seqno": block.get("master_ref_seqno"),
+        "rand_seed": block.get("rand_seed"),
+        "created_by": block.get("created_by"),
+        "tx_count": block.get("tx_count"),
+        "masterchain_block_ref.workchain": block.get("masterchain_block_ref",{}).get("workchain"),
+        "masterchain_block_ref.shard": block.get("masterchain_block_ref",{}).get("shard"),
+        "masterchain_block_ref.seqno": block.get("masterchain_block_ref",{}).get("seqno"),
+        "prev_blocks.workchain": first_prev_block.get("workchain"),
+        "prev_blocks.shard": first_prev_block.get("shard"),
+        "prev_blocks.seqno": first_prev_block.get("seqno"),
+    }
+
 # fetch data from the API
 
 def fetch_and_save_ton_blocks_data(api_url, params, output_file):
@@ -38,54 +79,19 @@ def fetch_and_save_ton_blocks_data(api_url, params, output_file):
             with open(output_file, 'w') as file:
                 json.dump(response_json_format, file, indent=4)
             logging.info(f"Response saved successfully in '{output_file}'.")
+
+             # Process and save each block
+            for block in blocks:
+                filtered_data = filter_block_data(block)
+                collection.insert_one(filtered_data)
+
+            logging.info("Filtered block data saved to MongoDB successfully.")
+
         else:
-            blocks = []
             logging.error(f"API request failed with status code {response.status_code}: {response.text}")
 
     except requests.RequestException as e:
         logging.error(f"An error occurred while fetching data: {e}")
-
-    # Extract Required fields and save to MongoDB
-    required_fields = [
-    "workchain", 
-    "shard", 
-    "seqno", 
-    "root_hash", 
-    "file_hash", 
-    "global_id", 
-    "version", 
-    "after_merge", 
-    "before_split", 
-    "after_split", 
-    "want_merge", 
-    "want_split", 
-    "key_block", 
-    "vert_seqno_incr", 
-    "flags", 
-    "gen_utime", 
-    "start_lt", 
-    "end_lt", 
-    "validator_list_hash_short", 
-    "gen_catchain_seqno", 
-    "min_ref_mc_seqno", 
-    "prev_key_block_seqno", 
-    "vert_seqno", 
-    "master_ref_seqno", 
-    "rand_seed", 
-    "created_by", 
-    "tx_count", 
-    "masterchain_block_ref", 
-    "prev_blocks"
-]
-
-
-    for block in blocks:
-         # Extract only the required fields
-        filtered_block = {field: block.get(field) for field in required_fields}
-        
-        # Insert the filtered block into MongoDB
-        collection.insert_one(filtered_block)
-    logging.info("Data saved to MongoDB successfully....")
 
 # Main configuration
 if __name__ == "__main__":
@@ -93,7 +99,7 @@ if __name__ == "__main__":
 
     # Get user input for the limit parameter
     try:
-        limit = int(input("Enter the limit for the number of blocks to fetch: "))
+        limit = int(input())
         if limit <= 0:
             raise ValueError("Limit must be a positive integer.")
     except ValueError as e:
