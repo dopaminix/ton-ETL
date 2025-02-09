@@ -16,8 +16,8 @@ if echo "$NUMBER_OF_BLOCKS" | python3 fetch_ton_block_data.py; then
     
     # Run transaction-related scripts
     python3 fetch_ton_txn_data.py
-    python3 fetch_ton_address_info_data.py
-    python3 fetch_ton_adjacent_txns_data_from_last_transaction_hash.py
+    # python3 fetch_ton_address_info_data.py
+    # python3 fetch_ton_adjacent_txns_data_from_last_transaction_hash.py
     python3 fetch_ton_adjacent_txns_data_from_transactions_trace_id.py
 else
     echo "Error fetching blocks. Aborting transaction fetch."
