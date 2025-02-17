@@ -2,7 +2,7 @@ import requests
 import logging
 import json
 from pymongo import MongoClient #pip install pymongo requests
-
+import sys
 
 #connect to MongoDB
 client = MongoClient("mongodb://localhost:27017/")
@@ -72,13 +72,13 @@ def fetch_and_save_ton_blocks_data(api_url, params, output_file):
         # Check if the request was successful
         if response.status_code == 200:
             logging.info("API request successful. Saving response to file...")
-            response_json_format = response.json()
+            # response_json_format = response.json()
             response_data = response.json()
             blocks = response_data.get("blocks", [])
 
-            with open(output_file, 'w') as file:
-                json.dump(response_json_format, file, indent=4)
-            logging.info(f"Response saved successfully in '{output_file}'.")
+            # with open(output_file, 'w') as file:
+            #     json.dump(response_json_format, file, indent=4)
+            # logging.info(f"Response saved successfully in '{output_file}'.")
 
              # Process and save each block
             for block in blocks:
@@ -100,13 +100,25 @@ if __name__ == "__main__":
     # Get user input for the limit parameter
     try:
         limit = int(input())
-        if limit <= 0:
-            raise ValueError("Limit must be a positive integer.")
+        
+        #for block with workchain, seqno, shard
+        # inputs = sys.stdin.read().strip().split()
+        # if len(inputs) != 3:
+        #     raise ValueError("Expected 3 inputs: workchain, shard, seqno.")
+
+        # workchain = int(inputs[0])
+        # shard = inputs[1]  # Keep shard as a string
+        # seqno = int(inputs[2])
+        # if workchain < 0 or seqno <= 0:
+        #     raise ValueError("Value must be a positive integer.")
     except ValueError as e:
         logging.error(f"Invalid input: {e}")
         exit(1)
 
     PARAMETERS = {
+        # "workchain" : workchain,
+        # "shard": shard,
+        # "seqno": seqno,
         "limit": limit,    # User-defined limit
         "offset": 0,       # Starting offset
         "sort": "desc"     # Sort order
@@ -114,3 +126,5 @@ if __name__ == "__main__":
     OUTPUT_FILE = "response_block_data.txt"
 
     fetch_and_save_ton_blocks_data(API_URL, PARAMETERS, OUTPUT_FILE)
+    
+    print("----------------------------------------BLOCK FETCH ENDED----------------------------------------------------------------------------")

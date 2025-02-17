@@ -1,17 +1,20 @@
 #!/bin/bash
 
-if [ $# -eq 0 ]; then
-    echo "Usage: $0 <number_of_blocks>"
+if [ $# -ne 3 ]; then
+    echo "Usage: $0 <workchain> <shard> <seqno>"
     exit 1
 fi
 
 # Get the block count from the first argument
-NUMBER_OF_BLOCKS=$1
+WORKCHAIN=$1
+SHARD=$2
+SEQNO=$3
 
-echo "Fetching $NUMBER_OF_BLOCKS block(s)..."
+echo "Fetching block data for workchain=$WORKCHAIN, shard=$SHARD, seqno=$SEQNO..."
 
 # Run block script with input redirection
-if echo "$NUMBER_OF_BLOCKS" | python3 fetch_ton_block_data.py; then
+echo "<workchain shard seqno>"
+if echo -e "$WORKCHAIN $SHARD $SEQNO" | python3 fetch_ton_block_data.py; then
     echo "Blocks fetched successfully. Now fetching transactions..."
     
     # Run transaction-related scripts

@@ -171,12 +171,12 @@ def fetch_and_save_ton_txn_data(api_url, workchain, shard, seqno, output_file):
         # Check if the request was successful
         if response.status_code == 200:
             logging.info("API request successful. Saving response to file...")
-            response_json_format = response.json()
+            # response_json_format = response.json()
             response_data = response.json()
             transactions = response_data.get("transactions", [])
 
-            with open(output_file, 'w') as file:
-                json.dump(response_json_format, file, indent=4)
+            # with open(output_file, 'w') as file:
+            #     json.dump(response_json_format, file, indent=4)
             
             # Store filtered transactions in MongoDB
             for transaction in transactions:
@@ -204,5 +204,8 @@ if __name__ == "__main__":
         fetch_and_save_ton_txn_data(API_URL, block["workchain"], block["shard"], block["seqno"], OUTPUT_FILE)
 
     logging.info("Transaction fetching completed.")
+    
+    print("----------------------------------------Txn FETCH ENDED----------------------------------------------------------------------------")
+    
     
 

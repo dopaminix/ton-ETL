@@ -3,6 +3,7 @@ import logging
 from pymongo import MongoClient
 import json
 import time
+from collections import deque
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
@@ -11,7 +12,7 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(
 client = MongoClient("mongodb://localhost:27017/")
 db = client["ton_data"] 
 transactions_collection = db["transactions"]  # Source collection for last_transaction_hash
-adjacent_txns_collection = db["adjacent_txns_trace_id"]  # Target collection
+adjacent_txns_collection = db["adjacent_txns_trace_id"]  
 
 # API URL
 API_URL = "https://toncenter.com/api/v3/adjacentTransactions"
@@ -166,7 +167,7 @@ def fetch_adjacent_transactions(api_url, hash_value, direction):
         return []
 
 # Main function to fetch and save transactions iteratively
-def process_transactions(starting_hash, direction="out"):  # out/in
+def process_transactions(starting_hash, direction="out"): #out/in
     hash_to_process = starting_hash
     seen_hashes = set()  # To avoid duplicate processing
 
@@ -178,51 +179,38 @@ def process_transactions(starting_hash, direction="out"):  # out/in
             logging.info("No more transactions found. Stopping.")
             break
 
-        new_hash_to_process = None  # Store the next hash to process
-
         for transaction in transactions:
             filtered_data = filter_transaction_data(transaction)
 
-            # If the transaction already exists, skip it
+            # Check if transaction is already in the database
             if adjacent_txns_collection.find_one({"hash": filtered_data["hash"]}):
-                logging.info(f"Transaction {filtered_data['hash']} already exists. Skipping.")
+                logging.info(f"Transaction with hash {filtered_data['hash']} already exists. Skipping.")
                 continue
 
             # Save filtered transaction data to MongoDB
             adjacent_txns_collection.insert_one(filtered_data)
             logging.info(f"Saved transaction: {filtered_data['hash']}")
 
-            # Add to seen hashes
+            # Add the hash to the seen list and prepare the next hash
             seen_hashes.add(filtered_data["hash"])
-
-            # Pick the next hash to process
-            if not new_hash_to_process:
-                new_hash_to_process = filtered_data["hash"]
-
-        # If no new hash was found, stop the loop
-        if new_hash_to_process in seen_hashes or not new_hash_to_process:
-            logging.info("No new transactions found. Stopping.")
-            break
-
-        # Update the hash for the next iteration
-        hash_to_process = new_hash_to_process
+            hash_to_process = filtered_data["hash"]
 
         time.sleep(1)  # Avoid hitting the API rate limit
 
 # Main execution
 if __name__ == "__main__":
-    logging.info("Fetching last transaction hashes from accounts collection...")
+    logging.info("Fetching last transaction hashes from transactions collection...")
 
-    transactions_trace_id = transactions_collection.find({}, {"trace_id": 1})  # Fetch only necessary field
-
-    for trace_id in transactions_trace_id:
-        transaction_hash = trace_id.get("trace_id")
-
+    # Fetch distinct trace_id values instead of iterating over all documents
+    transactions_trace_ids = transactions_collection.distinct("trace_id")  
+    # print(transactions_trace_ids)
+    for transaction_hash in transactions_trace_ids:
         if not transaction_hash:
-            logging.warning(f"Skipping account with missing trace_id: {trace_id}")
+            logging.warning(f"Skipping entry with missing trace_id.")
             continue
 
         logging.info(f"Processing transactions for trace_id: {transaction_hash}")
         process_transactions(transaction_hash)
+        print(f"----------------------------------------DONE PROCESSING TXN WITH TRACE_ID AS HASH: {transaction_hash}----------------------------------------------------------------------------")
 
-    logging.info("Finished processing all accounts.")
+    logging.info("Finished processing all transactions.")
