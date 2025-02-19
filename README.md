@@ -30,9 +30,9 @@ All scripts interact with these collections to fetch, store, and process blockch
 
 ## Usage
 Run the pipeline with a block count limit:
-.//run_pipeline_param_limit.sh <count>
+./run_pipeline_param_limit.sh < limit >
 
 
 Run the pipeline to fetch a specific block:
-/run_pipeline_workchain_shard_seqno.sh <workchain> <shard> <seqno>
+./run_pipeline_workchain_shard_seqno.sh < workchain > < shard > < seqno >
 
